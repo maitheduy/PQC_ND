@@ -82,7 +82,7 @@ export function shortFingerprint(hex) {
 }
 
 // ---------- ký ----------
-export async function signArtifact({ bytes, fileName, signer, keyPair, now = new Date() }) {
+export async function signArtifact({ bytes, fileName, signer, keyPair, now = new Date(), embedding = null }) {
   const mediaType = detectMediaType(bytes, fileName);
   if (mediaType !== 'image/png' && mediaType !== 'application/pdf') {
     throw new Error('Chỉ hỗ trợ tệp PNG hoặc PDF hợp lệ (kiểm tra theo chữ ký byte đầu tệp).');
@@ -100,6 +100,7 @@ export async function signArtifact({ bytes, fileName, signer, keyPair, now = new
       size_bytes: bytes.length,
       digest_algorithm: DIGEST,
       sha384: digest,
+      ...(embedding ? { embedding, digest_scope: 'file bytes with the embedded evidence block removed' } : {}),
     },
     signer: {
       subject: signer.subject?.trim() || '',

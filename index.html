@@ -43,6 +43,8 @@
             <label>Vai trò<input id="f-role" placeholder="VD: Hiệu trưởng" /></label>
             <label>Mã thẩm quyền<input id="f-authority" placeholder="VD: DHX-2026-001" /></label>
           </div>
+          <label class="check" id="stamp-opt"><input type="checkbox" id="f-stamp" checked />
+            <span>Thêm <b>dải xác nhận</b> hiển thị ở mép dưới ảnh PNG (người ký, fingerprint, thời điểm, link kiểm tra)</span></label>
         </div>
 
         <div class="card">
@@ -73,13 +75,13 @@
           <h2><span class="step">1</span> Tệp gốc (PDF/PNG)</h2>
           <label class="drop small" id="v-file-drop">
             <input type="file" id="v-file" accept=".pdf,.png,application/pdf,image/png" hidden />
-            <span class="drop-text" id="v-file-label">Chọn tệp cần kiểm tra</span>
+            <span class="drop-text" id="v-file-label">Chọn tệp đã ký (…-pq-signed.png / .pdf)</span>
           </label>
 
-          <h2><span class="step">2</span> Gói bằng chứng (.pq-evidence.json)</h2>
+          <h2><span class="step">2</span> Tệp bằng chứng JSON <small>(chỉ cần nếu tệp không có bằng chứng nhúng)</small></h2>
           <label class="drop small" id="v-ev-drop">
             <input type="file" id="v-ev" accept=".json,application/json" hidden />
-            <span class="drop-text" id="v-ev-label">Chọn tệp bằng chứng</span>
+            <span class="drop-text" id="v-ev-label">Chọn tệp .pq-evidence.json</span>
           </label>
 
           <h2><span class="step">3</span> Fingerprint tin cậy <small>(không bắt buộc)</small></h2>
@@ -111,7 +113,9 @@
           <li>Băm <b>đúng từng byte</b> của tệp bằng SHA-384.</li>
           <li>Ghép hash với danh tính, vai trò, mã thẩm quyền, thời điểm, policy và khóa công khai thành một bản kê JSON chuẩn tắc.</li>
           <li>Ký bản kê bằng ML-DSA-65 với context <code>PQC_ND/evidence/v1</code>.</li>
-          <li>Xuất <b>gói bằng chứng</b> <code>&lt;tên tệp&gt;.pq-evidence.json</code>, đi kèm tệp gốc (chữ ký tách rời, tệp gốc không bị sửa).</li>
+          <li>Nhúng gói bằng chứng vào chính tệp: với PNG là một khối dữ liệu <code>iTXt</code>, với PDF là một dòng chú thích sau <code>%%EOF</code>. Ảnh và PDF vẫn mở bình thường; tệp tải về có đuôi <code>-pq-signed</code>.</li>
+          <li>Khi kiểm tra, ứng dụng tách khối bằng chứng ra, băm lại phần còn lại và đối chiếu chữ ký. Gói bằng chứng cũng tải được dưới dạng tệp JSON riêng.</li>
+          <li>Dải xác nhận in trên ảnh chỉ để người xem dễ nhận biết. Nó <b>không phải</b> chữ ký: ai cũng vẽ được một dải giống hệt. Chữ ký thật là khối dữ liệu nhúng, và dải xác nhận cũng nằm trong vùng được ký.</li>
         </ol>
 
         <h2>Các trạng thái kiểm tra</h2>

@@ -8,12 +8,20 @@ Tác giả: **Dr.rer.nat Mai Thế Duy (S.S DUYMT)**
 
 ## Tính năng
 
-- **Ký**: băm SHA-384 đúng từng byte của tệp, ghép với danh tính, vai trò,
-  mã thẩm quyền, thời điểm, policy, khóa công khai thành bản kê JSON chuẩn tắc,
-  rồi ký bằng ML-DSA-65 (context `PQC_ND/evidence/v1`). Xuất
-  `<tên tệp>.pq-evidence.json` (chữ ký tách rời, tệp gốc không bị sửa).
-- **Kiểm tra**: băm lại tệp, xác thực chữ ký, đối chiếu fingerprint tin cậy
-  (tùy chọn), trả về trạng thái máy đọc được và báo cáo `.verification.json`.
+- **Ký**: băm SHA-384 nội dung tệp, ghép với danh tính, vai trò, mã thẩm quyền,
+  thời điểm, policy, khóa công khai thành bản kê JSON chuẩn tắc, rồi ký bằng
+  ML-DSA-65 (context `PQC_ND/evidence/v1`).
+- **Tải tệp đã ký** `<tên>-pq-signed.png|pdf`: gói bằng chứng được nhúng ngay trong tệp.
+  - PNG: chunk `iTXt` keyword `pqc-nd-evidence` trước `IEND`; tùy chọn thêm
+    dải xác nhận hiển thị ở mép dưới ảnh (dải này nằm trong vùng được ký,
+    nhưng tự nó không phải chữ ký).
+  - PDF: dòng `%PQC_ND-EVIDENCE <base64url>` sau `%%EOF`, kèm lặp lại khối
+    `startxref … %%EOF` gốc; PDF vẫn mở bình thường (đã kiểm bằng qpdf, pypdf).
+  - Hash được tính trên tệp **đã gỡ khối bằng chứng**, nên gỡ ra luôn khôi phục
+    đúng chuỗi byte đã ký. Vẫn có thể tải bằng chứng dạng JSON tách rời.
+- **Kiểm tra**: chỉ cần thả tệp đã ký (hoặc tệp gốc + JSON), tùy chọn dán fingerprint
+  tin cậy; trả về trạng thái máy đọc được và báo cáo `.verification.json`.
+- Lưu ý: mở rồi lưu lại ảnh/PDF bằng phần mềm chỉnh sửa sẽ làm mất khối chữ ký.
 - Khóa demo: sinh trong trình duyệt từ seed 32 byte, có thể lưu và nạp lại.
 
 ## Trạng thái kiểm tra

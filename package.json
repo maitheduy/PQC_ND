@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/roundtrip.test.mjs"
+    "test": "node tests/roundtrip.test.mjs && node tests/embed.test.mjs tests/fixtures/sample.png tests/fixtures/sample.pdf"
   },
   "author": "Dr.rer.nat Mai Thế Duy (S.S DUYMT)",
   "license": "MIT",
