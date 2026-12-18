@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PQC_ND · Ký số hậu lượng tử ML-DSA-65</title>
+  <meta name="description" content="Trải nghiệm ký và kiểm tra chữ ký hậu lượng tử ML-DSA-65 (NIST FIPS 204) cho PDF và PNG. Tệp không rời khỏi trình duyệt." />
+  <meta name="author" content="Dr.rer.nat Mai Thế Duy (S.S DUYMT)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">NIST FIPS 204 · ML-DSA-65 · SHA-384</p>
+      <h1>Ký số <em>hậu lượng tử</em> cho văn bản và văn bằng</h1>
+      <p class="lede">Ký một tệp PDF hoặc PNG bằng chữ ký mà máy tính lượng tử không phá được, rồi gửi cho người khác kiểm tra.
+        Mọi phép tính chạy ngay trong trình duyệt của bạn: <strong>tệp không được tải lên đâu cả</strong>.</p>
+    </div>
+  </header>
+
+  <nav class="tabs wrap" role="tablist">
+    <button role="tab" class="tab active" data-tab="sign" aria-selected="true">① Ký tài liệu</button>
+    <button role="tab" class="tab" data-tab="verify" aria-selected="false">② Kiểm tra chữ ký</button>
+    <button role="tab" class="tab" data-tab="about" aria-selected="false">③ Cách hoạt động</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- ============ KÝ ============ -->
+    <section id="panel-sign" class="panel active" role="tabpanel">
+      <div class="grid">
+        <div class="card">
+          <h2><span class="step">1</span> Chọn tệp cần ký</h2>
+          <label class="drop" id="sign-drop">
+            <input type="file" id="sign-file" accept=".pdf,.png,application/pdf,image/png" hidden />
+            <span class="drop-icon" aria-hidden="true">⇪</span>
+            <span class="drop-text">Kéo thả <b>PDF</b> hoặc <b>PNG</b> vào đây, hoặc bấm để chọn</span>
+          </label>
+          <div id="sign-preview" class="preview hidden"></div>
+
+          <h2><span class="step">2</span> Người ký (tự khai)</h2>
+          <div class="fields">
+            <label>Chủ thể ký<input id="f-subject" placeholder="VD: Trường Đại học X" /></label>
+            <label>Vai trò<input id="f-role" placeholder="VD: Hiệu trưởng" /></label>
+            <label>Mã thẩm quyền<input id="f-authority" placeholder="VD: DHX-2026-001" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="step">3</span> Khóa ký ML-DSA-65</h2>
+          <div class="keybox">
+            <div class="keyrow"><span>Fingerprint</span><code id="key-fp">đang tạo…</code></div>
+            <div class="keyrow"><span>Khóa công khai</span><code>1952 byte</code></div>
+            <div class="keyrow"><span>Lưu giữ</span><code>bộ nhớ tab này (demo)</code></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn ghost" id="key-new">Tạo khóa mới</button>
+            <button class="btn ghost" id="key-export">Lưu khóa demo</button>
+            <label class="btn ghost">Nạp khóa<input type="file" id="key-import" accept=".json" hidden /></label>
+          </div>
+          <p class="note">Khóa được sinh ngẫu nhiên trong trình duyệt và mất khi đóng tab. Muốn ký nhiều lần bằng cùng một khóa, hãy bấm
+            <b>Lưu khóa demo</b>. Tệp đó chứa bí mật: chỉ dùng để thử, không dùng cho hồ sơ thật.</p>
+
+          <button class="btn primary big" id="do-sign" disabled>Ký hậu lượng tử</button>
+          <div id="sign-result" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KIỂM TRA ============ -->
+    <section id="panel-verify" class="panel" role="tabpanel" hidden>
+      <div class="grid">
+        <div class="card">
+          <h2><span class="step">1</span> Tệp gốc (PDF/PNG)</h2>
+          <label class="drop small" id="v-file-drop">
+            <input type="file" id="v-file" accept=".pdf,.png,application/pdf,image/png" hidden />
+            <span class="drop-text" id="v-file-label">Chọn tệp cần kiểm tra</span>
+          </label>
+
+          <h2><span class="step">2</span> Gói bằng chứng (.pq-evidence.json)</h2>
+          <label class="drop small" id="v-ev-drop">
+            <input type="file" id="v-ev" accept=".json,application/json" hidden />
+            <span class="drop-text" id="v-ev-label">Chọn tệp bằng chứng</span>
+          </label>
+
+          <h2><span class="step">3</span> Fingerprint tin cậy <small>(không bắt buộc)</small></h2>
+          <input id="v-pin" class="mono" placeholder="Dán fingerprint người ký gửi bạn qua kênh riêng, VD: 3F2A-91C0-…" />
+          <p class="note">Ai cũng có thể tự tạo khóa và tự khai là “Hiệu trưởng”. Chỉ khi fingerprint khớp với thứ bạn nhận được từ người ký qua kênh tin cậy, bạn mới biết khóa là của họ.</p>
+
+          <button class="btn primary big" id="do-verify" disabled>Kiểm tra</button>
+        </div>
+
+        <div class="card" id="verify-out">
+          <div class="placeholder">
+            <p>Kết quả sẽ hiện ở đây.</p>
+            <p class="note">Thử nghịch: ký một tệp, sửa một chữ trong tệp hoặc trong file JSON, rồi kiểm tra lại.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GIỚI THIỆU ============ -->
+    <section id="panel-about" class="panel" role="tabpanel" hidden>
+      <div class="card prose">
+        <h2>Vì sao cần chữ ký hậu lượng tử?</h2>
+        <p>Chữ ký số phổ biến hiện nay (RSA, ECDSA) dựa trên bài toán phân tích số và logarit rời rạc. Thuật toán Shor trên một máy tính lượng tử đủ lớn giải được cả hai.
+          Văn bằng, hợp đồng, quyết định thì cần kiểm tra được trong hàng chục năm, nên phải chuyển sang thuật toán chống lượng tử từ bây giờ.</p>
+        <p><b>ML-DSA</b> (Module-Lattice Digital Signature Algorithm) là chuẩn NIST FIPS 204, xây trên bài toán lưới Module-LWE và Module-SIS. Ứng dụng này dùng bộ tham số <b>ML-DSA-65</b> (mức an ninh NIST 3).</p>
+
+        <h2>Ứng dụng làm gì khi bạn bấm “Ký”?</h2>
+        <ol>
+          <li>Băm <b>đúng từng byte</b> của tệp bằng SHA-384.</li>
+          <li>Ghép hash với danh tính, vai trò, mã thẩm quyền, thời điểm, policy và khóa công khai thành một bản kê JSON chuẩn tắc.</li>
+          <li>Ký bản kê bằng ML-DSA-65 với context <code>PQC_ND/evidence/v1</code>.</li>
+          <li>Xuất <b>gói bằng chứng</b> <code>&lt;tên tệp&gt;.pq-evidence.json</code>, đi kèm tệp gốc (chữ ký tách rời, tệp gốc không bị sửa).</li>
+        </ol>
+
+        <h2>Các trạng thái kiểm tra</h2>
+        <table class="states">
+          <tr><td><span class="pill ok">VALID_BUT_LEGAL_STATUS_UNRESOLVED</span></td><td>Mật mã đúng, nhưng danh tính, thẩm quyền và hiệu lực pháp lý chưa được xác lập. Đây là kết quả tốt nhất bản demo có thể cho.</td></tr>
+          <tr><td><span class="pill bad">TAMPERED</span></td><td>Tệp đã bị sửa so với bản đã ký.</td></tr>
+          <tr><td><span class="pill bad">BAD_SIGNATURE</span></td><td>Chữ ký sai, hoặc bản kê (tên người ký, thời điểm…) đã bị sửa.</td></tr>
+          <tr><td><span class="pill warn">UNKNOWN_SIGNER</span></td><td>Chữ ký đúng nhưng khóa không phải khóa bạn tin cậy.</td></tr>
+          <tr><td><span class="pill warn">UNTRUSTED_POLICY</span></td><td>Thuật toán hoặc policy không được verifier chấp nhận.</td></tr>
+          <tr><td><span class="pill warn">INCOMPLETE_EVIDENCE</span></td><td>Gói bằng chứng thiếu thành phần.</td></tr>
+        </table>
+
+        <h2>Giới hạn trung thực của bản trải nghiệm</h2>
+        <ul>
+          <li>Khóa sinh trong trình duyệt, không nằm trong HSM hay thẻ ký. Hệ thống thật phải giữ khóa bí mật trong thiết bị an toàn.</li>
+          <li>Danh tính là <b>tự khai</b>; chưa có chứng thư hay registry thẩm quyền ràng buộc khóa với tổ chức.</li>
+          <li>Thời điểm ký lấy từ đồng hồ máy người ký, chưa có dấu thời gian từ TSA (RFC 3161), chưa có kiểm tra thu hồi khóa.</li>
+          <li>Với PDF pháp lý, lớp chữ ký PAdES/CMS theo hệ sinh thái hiện hành vẫn cần thiết; lớp ML-DSA ở đây là lớp bằng chứng hậu lượng tử bổ sung.</li>
+          <li>Ảnh con dấu, chữ ký tay hay mã QR trên văn bằng <b>không phải</b> chữ ký số. Bằng chứng nằm ở gói JSON.</li>
+        </ul>
+        <p class="note">Chữ ký ML-DSA hợp lệ chứng minh tính toàn vẹn và khả năng xác thực theo mô hình tin cậy của hệ thống; tự nó không tạo ra giá trị pháp lý. Đây là công cụ giáo dục, không phải ý kiến pháp lý.</p>
+
+        <h2>Mã nguồn</h2>
+        <p>Thư viện mật mã: <a href="https://github.com/paulmillr/noble-post-quantum" target="_blank" rel="noopener">@noble/post-quantum</a> (đã được kiểm toán độc lập).
+          Mã nguồn ứng dụng: <a href="https://github.com/maitheduy/PQC_ND" target="_blank" rel="noopener">github.com/maitheduy/PQC_ND</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>PQC_ND · Dr.rer.nat Mai Thế Duy (S.S DUYMT) · Công cụ giáo dục, không thay thế chữ ký số có giá trị pháp lý</p>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

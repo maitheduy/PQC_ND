@@ -1,0 +1,25 @@
+{
+  "name": "pqc-nd",
+  "version": "1.0.0",
+  "description": "Ký và kiểm tra chữ ký hậu lượng tử ML-DSA-65 (FIPS 204) cho PDF và PNG, chạy hoàn toàn trong trình duyệt",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/roundtrip.test.mjs"
+  },
+  "author": "Dr.rer.nat Mai Thế Duy (S.S DUYMT)",
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "type": "module"
+}

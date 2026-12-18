@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+*.local
+.DS_Store
+# không bao giờ commit khóa
+*-demo-key-*.json
+*.key
